@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0f1a">
+<title>SimpleFuel</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0f1a;
+  --surface:#111827;
+  --surface2:#1a2235;
+  --border:rgba(99,179,237,0.18);
+  --accent:#63b3ed;
+  --accent-dim:rgba(99,179,237,0.12);
+  --text:#e2e8f0;
+  --muted:#718096;
+  --dim:#4a5568;
+  --r:10px;
+}
+html,body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  min-height:100vh;
+  overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+}
+.app{max-width:480px;margin:0 auto;padding:0 0 56px}
+
+/* Header */
+.hdr{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:16px 20px 14px;
+  display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:10;
+}
+.hdr-icon{
+  width:36px;height:36px;
+  background:var(--accent-dim);
+  border:1px solid var(--border);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--accent);
+  flex-shrink:0;
+}
+.hdr-icon svg{width:20px;height:20px;fill:var(--accent)}
+.hdr h1{font-size:15px;color:var(--accent);letter-spacing:.06em;font-family:monospace;font-weight:600}
+.hdr p{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+
+/* Results */
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+.metric span{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:4px}
+.metric .val{font-family:monospace;font-size:26px;color:var(--accent);line-height:1}
+.metric .unit{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* Gauge */
+.gauge-card{margin:10px 16px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.gauge-hdr{display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.gauge-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative}
+.g-res{position:absolute;left:0;top:0;bottom:0;background:rgba(252,129,129,.4);border-right:1px solid rgba(252,129,129,.6)}
+.g-use{position:absolute;top:0;bottom:0}
+.gauge-ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:6px;font-family:monospace}
+
+/* Sections */
+.sec{margin:16px 16px 0}
+.sec-title{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-weight:600;margin-bottom:10px;padding-left:2px}
+.fields{display:flex;flex-direction:column;gap:8px}
+.frow{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:0 14px;
+  display:flex;align-items:center;height:58px;gap:12px;
+}
+.frow:focus-within{border-color:rgba(99,179,237,.5)}
+.frow label{flex:1;font-size:13px;color:var(--muted);-webkit-user-select:none;user-select:none}
+.frow input{
+  background:transparent;border:none;outline:none;
+  font-family:monospace;font-size:18px;color:var(--text);
+  text-align:right;width:110px;
+  -webkit-appearance:none;-moz-appearance:textfield;
+}
+.frow input::-webkit-outer-spin-button,
+.frow input::-webkit-inner-spin-button{-webkit-appearance:none}
+.funit{font-size:11px;color:var(--dim);min-width:42px;text-align:right}
+
+/* Wind toggle */
+.wtog{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.wbtn{
+  padding:11px 6px;font-size:13px;font-weight:500;
+  border:1px solid var(--border);border-radius:var(--r);
+  background:var(--surface);color:var(--muted);
+  cursor:pointer;text-align:center;
+  -webkit-tap-highlight-color:transparent;
+  font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  touch-action:manipulation;
+}
+.wbtn.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+/* Breakdown */
+.breakdown{margin:10px 16px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.bd-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin-bottom:10px}
+.brow{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+.brow:last-child{border-bottom:none}
+.brow .bl{color:var(--muted)}
+.brow .bv{font-family:monospace;font-size:14px;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+    </div>
+    <div>
+      <h1>SIMPLEFUEL</h1>
+      <p>Range &amp; Endurance Calculator</p>
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="metric"><span>Usable Fuel</span><div class="val" id="r-usable">—</div><div class="unit">pounds</div></div>
+    <div class="metric"><span>Ground Speed</span><div class="val" id="r-gs">—</div><div class="unit">knots GS</div></div>
+    <div class="metric"><span>Endurance</span><div class="val" id="r-endur">—</div><div class="unit">hrs : min</div></div>
+    <div class="metric"><span>Max Range</span><div class="val" id="r-range">—</div><div class="unit">nautical miles</div></div>
+  </div>
+
+  <div class="gauge-card">
+    <div class="gauge-hdr"><span>Fuel Allocation</span><span>reserve · usable</span></div>
+    <div class="gauge-track">
+      <div class="g-res" id="g-res" style="width:10%"></div>
+      <div class="g-use" id="g-use" style="left:10%;width:80%;background:#63b3ed;opacity:.75"></div>
+    </div>
+    <div class="gauge-ticks"><span>0</span><span id="g-res-lbl">—</span><span id="g-tot-lbl">—</span></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Fuel</div>
+    <div class="fields">
+      <div class="frow"><label for="fuel">On Board</label><input type="number" id="fuel" value="5800" inputmode="decimal" step="10"><span class="funit">lb</span></div>
+      <div class="frow"><label for="burn">Fuel Burn</label><input type="number" id="burn" value="980" inputmode="decimal" step="10"><span class="funit">lb/hr</span></div>
+      <div class="frow"><label for="reserve">Min. Landing</label><input type="number" id="reserve" value="600" inputmode="decimal" step="10"><span class="funit">lb</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Performance</div>
+    <div class="fields">
+      <div class="frow"><label for="tas">True Airspeed</label><input type="number" id="tas" value="240" inputmode="decimal" step="1"><span class="funit">kt TAS</span></div>
+      <div class="frow"><label for="alt">Altitude</label><input type="number" id="alt" value="25000" inputmode="decimal" step="500"><span class="funit">ft MSL</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Wind</div>
+    <div class="wtog">
+      <button class="wbtn on" id="btn-hw" type="button">Headwind</button>
+      <button class="wbtn"    id="btn-cal" type="button">Calm</button>
+      <button class="wbtn"    id="btn-tw" type="button">Tailwind</button>
+    </div>
+    <div class="fields" id="wind-field">
+      <div class="frow"><label for="wind">Wind Component</label><input type="number" id="wind" value="25" inputmode="decimal" step="1"><span class="funit">knots</span></div>
+    </div>
+  </div>
+
+  <div class="breakdown">
+    <div class="bd-title">Calculation Breakdown</div>
+    <div class="brow"><span class="bl">Usable fuel</span><span class="bv" id="b-usable">—</span></div>
+    <div class="brow"><span class="bl">Endurance</span><span class="bv" id="b-endur">—</span></div>
+    <div class="brow"><span class="bl">Ground speed</span><span class="bv" id="b-gs">—</span></div>
+    <div class="brow"><span class="bl">Max range</span><span class="bv" id="b-range">—</span></div>
+    <div class="brow"><span class="bl">Reserve covers</span><span class="bv" id="b-res">—</span></div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var windMode = 'hw';
+
+  function $(id) { return document.getElementById(id); }
+  function val(id) { var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+
+  function fmtH(h) {
+    var hrs = Math.floor(h);
+    var min = Math.round((h - hrs) * 60);
+    if (min === 60) { hrs++; min = 0; }
+    return hrs + ':' + (min < 10 ? '0' : '') + min;
+  }
+
+  function calc() {
+    var fuel    = val('fuel');
+    var burn    = val('burn') || 1;
+    var reserve = val('reserve');
+    var tas     = val('tas') || 1;
+    var wind    = val('wind');
+    var alt     = val('alt');
+
+    var wc = windMode === 'hw' ? -wind : windMode === 'tw' ? wind : 0;
+    var gs = Math.max(tas + wc, 1);
+
+    var usable  = fuel > reserve ? fuel - reserve : 0;
+    var endur   = usable / burn;
+    var range   = Math.round(endur * gs);
+    var resMin  = Math.round((reserve / burn) * 60);
+    var pctRes  = fuel > 0 ? Math.min(reserve / fuel * 100, 100) : 0;
+    var pctUse  = fuel > 0 ? Math.min(usable  / fuel * 100, 100) : 0;
+
+    $('r-usable').textContent = Math.round(usable).toLocaleString();
+    $('r-gs').textContent     = Math.round(gs);
+    $('r-endur').textContent  = fmtH(endur);
+    $('r-range').textContent  = range.toLocaleString();
+
+    var gUse = $('g-use');
+    gUse.style.background = fuel <= reserve ? '#fc8181' : endur < 0.5 ? '#f6ad55' : '#63b3ed';
+    gUse.style.opacity    = fuel <= reserve ? '0.45' : '0.75';
+    $('g-res').style.width  = pctRes.toFixed(1) + '%';
+    gUse.style.left  = pctRes.toFixed(1) + '%';
+    gUse.style.width = pctUse.toFixed(1) + '%';
+    $('g-res-lbl').textContent = Math.round(reserve).toLocaleString() + ' lb';
+    $('g-tot-lbl').textContent = Math.round(fuel).toLocaleString() + ' lb';
+
+    var wd = windMode === 'calm' ? 'calm' : windMode === 'hw' ? wind + ' kt HW' : wind + ' kt TW';
+    $('b-usable').textContent = Math.round(usable).toLocaleString() + ' lb';
+    $('b-endur').textContent  = fmtH(endur) + ' (' + Math.round(endur * 60) + ' min)';
+    $('b-gs').textContent     = Math.round(gs) + ' kt (' + wd + ')';
+    $('b-range').textContent  = range.toLocaleString() + ' nm';
+    $('b-res').textContent    = resMin + ' min';
+  }
+
+  function setWind(mode) {
+    windMode = mode;
+    $('btn-hw').className  = 'wbtn' + (mode === 'hw'   ? ' on' : '');
+    $('btn-cal').className = 'wbtn' + (mode === 'calm' ? ' on' : '');
+    $('btn-tw').className  = 'wbtn' + (mode === 'tw'   ? ' on' : '');
+    $('wind-field').style.display = mode === 'calm' ? 'none' : 'flex';
+    calc();
+  }
+
+  // Wire up inputs
+  var inputs = document.querySelectorAll('input[type="number"]');
+  for (var i = 0; i < inputs.length; i++) {
+    inputs[i].addEventListener('input', calc);
+    inputs[i].addEventListener('change', calc);
+  }
+
+  // Wire up wind buttons
+  $('btn-hw').addEventListener('click', function() { setWind('hw'); });
+  $('btn-cal').addEventListener('click', function() { setWind('calm'); });
+  $('btn-tw').addEventListener('click', function() { setWind('tw'); });
+
+  // Initial render
+  calc();
+})();
+</script>
+</body>
+</html>
